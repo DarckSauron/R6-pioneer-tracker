@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/R6.ico" sizes="any" />
+    <title>R6 pioneers tracker</title>
+    <style>
+        /* ==========================================================================
+           Tema táctico oscuro y variables de diseño
+           ========================================================================== */
+        :root {
+            --bg-base: #0a0c10;
+            --bg-surface: #12161f;
+            --bg-card: #171c28;
+            --bg-card-hover: #1d2332;
+            --border-subtle: #252d3d;
+            --border-strong: #37435a;
+
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+
+            --accent-atk: #f59e0b;
+            --accent-atk-dim: rgba(245, 158, 11, 0.14);
+            --accent-def: #38bdf8;
+            --accent-def-dim: rgba(56, 189, 248, 0.14);
+
+            --state-empty-bg: #0e121a;
+            --state-empty-border: #334155;
+            --state-win-bg: #10b981;
+            --state-win-border: #34d399;
+            --state-win-glow: rgba(16, 185, 129, 0.35);
+            --state-loss-bg: #ef4444;
+            --state-loss-border: #f87171;
+            --state-loss-glow: rgba(239, 68, 68, 0.35);
+
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            background-image:
+                radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.04) 0%, transparent 45%),
+                radial-gradient(circle at 85% 0%, rgba(245, 158, 11, 0.04) 0%, transparent 45%);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            line-height: 1.5;
+            min-height: 100vh;
+            padding: 1.25rem 1rem 3rem;
+        }
+
+        .container {
+            max-width: 1320px;
+            margin: 0 auto;
+        }
+
+        /* ==========================================================================
+           Cabecera y barra global
+           ========================================================================== */
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            padding-bottom: 1.25rem;
+            border-bottom: 1px solid var(--border-subtle);
+            margin-bottom: 1.5rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+            flex-shrink: 0;
+        }
+
+        .logo {
+            height: 40px;
+            width: 40px;
+            border-radius: 30%;
+        }
+
+        .brand-title h1 {
+            font-size: 1.25rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--text-primary);
+            line-height: 1.2;
+        }
+
+        .brand-title p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            letter-spacing: 0.02em;
+        }
+
+        .brand-title p b {
+            color: var(--accent-atk);
+            font-weight: 700;
+        }
+
+        .header-meta {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .legend {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            padding: 0.4rem 0.75rem;
+            border-radius: var(--radius-md);
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .legend-swatch {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+            display: inline-block;
+        }
+
+        .swatch-empty { background: var(--state-empty-bg); border: 1.5px solid var(--state-empty-border); }
+        .swatch-win { background: var(--state-win-bg); border: 1px solid var(--state-win-border); }
+        .swatch-loss { background: var(--state-loss-bg); border: 1px solid var(--state-loss-border); }
+
+        .save-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.75rem;
+            font-family: var(--font-mono);
+            color: #34d399;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            padding: 0.35rem 0.7rem;
+            border-radius: var(--radius-md);
+            transition: all 0.2s ease;
+        }
+
+        .save-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: #10b981;
+            box-shadow: 0 0 8px #10b981;
+        }
+
+        .save-indicator.pulse {
+            transform: scale(1.03);
+            background: rgba(16, 185, 129, 0.2);
+        }
+
+        .save-indicator.busy {
+            color: #fbbf24;
+            background: rgba(245, 158, 11, 0.1);
+            border-color: rgba(245, 158, 11, 0.25);
+        }
+        .save-indicator.busy .save-dot { background-color: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
+
+        .save-indicator.error {
+            color: #f87171;
+            background: rgba(239, 68, 68, 0.1);
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+        .save-indicator.error .save-dot { background-color: #ef4444; box-shadow: 0 0 8px #ef4444; }
+
+        .overall-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.75rem;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 0.9rem 1.25rem;
+            margin-bottom: 1.75rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        .overall-stat {
+            display: flex;
+            flex-direction: column;
+            gap: 0.15rem;
+            border-right: 1px solid var(--border-subtle);
+            padding-right: 0.75rem;
+        }
+
+        .overall-stat:last-child {
+            border-right: none;
+            padding-right: 0;
+        }
+
+        .overall-stat .label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .overall-stat .value {
+            font-family: var(--font-mono);
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .overall-stat .sub {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        /* ==========================================================================
+           Paneles de atacantes / defensores
+           ========================================================================== */
+        .rosters-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1.5rem;
+            align-items: start;
+        }
+
+        .faction-panel {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        .faction-header {
+            padding: 1.15rem 1.25rem;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+        }
+
+        .faction-panel.attackers .faction-header {
+            background: linear-gradient(180deg, var(--accent-atk-dim) 0%, transparent 100%);
+            border-top: 3px solid var(--accent-atk);
+        }
+
+        .faction-panel.defenders .faction-header {
+            background: linear-gradient(180deg, var(--accent-def-dim) 0%, transparent 100%);
+            border-top: 3px solid var(--accent-def);
+        }
+
+        .faction-title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .faction-title {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 1.1rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .faction-panel.attackers .faction-title { color: var(--accent-atk); }
+        .faction-panel.defenders .faction-title { color: var(--accent-def); }
+
+        .faction-badge {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 0.2rem 0.55rem;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-strong);
+        }
+
+        .faction-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.5rem;
+            background: rgba(10, 12, 16, 0.55);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 0.65rem 0.75rem;
+        }
+
+        .f-stat { display: flex; flex-direction: column; }
+
+        .f-stat-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .f-stat-val {
+            font-family: var(--font-mono);
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .text-win { color: #34d399 !important; }
+        .text-loss { color: #f87171 !important; }
+
+        .operator-list {
+            padding: 0.85rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .op-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 0.7rem 0.85rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .op-card:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--border-strong);
+        }
+
+        .op-card.completed { border-left: 3px solid #10b981; }
+
+        .op-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .op-identity {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            min-width: 0;
+        }
+
+        .ctu-tag {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            padding: 0.15rem 0.45rem;
+            border-radius: 4px;
+            text-transform: uppercase;
+            flex-shrink: 0;
+            border: 1px solid transparent;
+        }
+
+        .ctu-sas { color: #d8b4fe; background: rgba(168, 85, 247, 0.15); border-color: rgba(168, 85, 247, 0.35); }
+        .ctu-fbi { color: #fdba74; background: rgba(249, 115, 22, 0.15); border-color: rgba(249, 115, 22, 0.35); }
+        .ctu-gign { color: #93c5fd; background: rgba(59, 130, 246, 0.15); border-color: rgba(59, 130, 246, 0.35); }
+        .ctu-spetsnaz { color: #fca5a5; background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.35); }
+        .ctu-gsg9 { color: #fde047; background: rgba(234, 179, 8, 0.15); border-color: rgba(234, 179, 8, 0.35); }
+        .ctu-uni { color: #cbd5e1; background: rgba(148, 163, 184, 0.15); border-color: rgba(148, 163, 184, 0.35); }
+
+        .op-name {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .op-metrics {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            flex-shrink: 0;
+        }
+
+        .op-record { color: var(--text-secondary); }
+
+        .op-winrate {
+            min-width: 3.1rem;
+            text-align: right;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .op-winrate.has-games { color: var(--text-primary); }
+
+        .op-clear-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-muted);
+            width: 22px;
+            height: 22px;
+            border-radius: 4px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            opacity: 0.45;
+        }
+
+        .op-clear-btn:hover:not(:disabled) {
+            opacity: 1;
+            color: #f87171;
+            background: rgba(239, 68, 68, 0.12);
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+
+        .op-clear-btn:disabled { opacity: 0.15; cursor: default; }
+
+        .boxes-row {
+            display: grid;
+            grid-template-columns: repeat(10, minmax(0, 1fr));
+            gap: 0.35rem;
+        }
+
+        .game-box {
+            aspect-ratio: 1 / 1;
+            min-height: 28px;
+            border-radius: var(--radius-sm);
+            background-color: var(--state-empty-bg);
+            border: 1.5px solid var(--state-empty-border);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            font-weight: 800;
+            user-select: none;
+            padding: 0;
+            transition: transform 0.08s ease, background-color 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+        }
+
+        .game-box:hover { border-color: #64748b; transform: translateY(-1px); }
+        .game-box:active { transform: scale(0.92); }
+
+        .game-box[data-state="1"] {
+            background-color: var(--state-win-bg);
+            border-color: var(--state-win-border);
+            box-shadow: 0 0 10px var(--state-win-glow);
+        }
+
+        .game-box[data-state="2"] {
+            background-color: var(--state-loss-bg);
+            border-color: var(--state-loss-border);
+            box-shadow: 0 0 10px var(--state-loss-glow);
+        }
+
+        .game-box svg {
+            width: 14px;
+            height: 14px;
+            stroke-width: 3;
+            pointer-events: none;
+        }
+
+        /* ==========================================================================
+           Pie de página
+           ========================================================================== */
+        
+        footer {
+            margin-top: 1.75rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border-subtle);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.85rem;
+            text-align: center;
+        }
+
+        .reset-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.55rem;
+            padding: 0.8rem 1.6rem;
+            font-family: var(--font-sans);
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: #fca5a5;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1.5px solid rgba(239, 68, 68, 0.4);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.18s ease;
+            min-width: 240px;
+        }
+
+        .reset-btn:hover {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: #ef4444;
+            color: #ffffff;
+            box-shadow: 0 0 18px rgba(239, 68, 68, 0.25);
+        }
+
+        .reset-btn.confirm-mode {
+            background: #dc2626;
+            border-color: #f87171;
+            color: #ffffff;
+            box-shadow: 0 0 24px rgba(220, 38, 38, 0.55);
+            animation: pulseWarn 0.9s infinite alternate;
+        }
+
+        @keyframes pulseWarn {
+            from { transform: scale(1); }
+            to { transform: scale(1.02); }
+        }
+
+        .footer-hint {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        @media (max-width: 1024px) {
+            .rosters-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 640px) {
+            .overall-bar {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 0.85rem;
+            }
+            .overall-stat:nth-child(2) { border-right: none; padding-right: 0; }
+            .faction-stats { grid-template-columns: repeat(2, 1fr); }
+            .boxes-row { gap: 0.25rem; }
+            .game-box { min-height: 26px; border-radius: 4px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="brand">
+                <div class="brand-icon" aria-hidden="true">
+                    <!--
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f1f5f9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        <circle cx="12" cy="11" r="3"/>
+                    </svg>
+                    -->
+                    <img class="logo" src="/R6.ico">
+                </div>
+                <div class="brand-title">
+                    <h1>R6 - Agentes Pioneros</h1>
+                    <p><b>Jack of All Trades</b> y <b>Full Roster</b> &bull; Límite de 10 partidas por agente</p>
+                </div>
+            </div>
+
+            <div class="header-meta">
+                <div class="legend" aria-label="Leyenda de estados">
+                    <span class="legend-item"><span class="legend-swatch swatch-empty"></span> Vacío</span>
+                    <span class="legend-item"><span class="legend-swatch swatch-win"></span> Ganada</span>
+                    <span class="legend-item"><span class="legend-swatch swatch-loss"></span> Derrota</span>
+                </div>
+                <div id="saveStatus" class="save-indicator busy" role="status" aria-live="polite">
+                    <span class="save-dot"></span>
+                    <span id="saveText">Cargando datos...</span>
+                </div>
+            </div>
+        </header>
+
+        <section class="overall-bar" aria-label="Estadísticas globales">
+            <div class="overall-stat">
+                <span class="label">Partidas totales</span>
+                <span class="value" id="overallGames">0 / 200</span>
+                <span class="sub" id="overallPctComplete">0% del reto</span>
+            </div>
+            <div class="overall-stat">
+                <span class="label">Récord global</span>
+                <span class="value"><span class="text-win" id="overallWins">0</span>G - <span class="text-loss" id="overallLosses">0</span>D</span>
+                <span class="sub">Ganadas / Derrotas</span>
+            </div>
+            <div class="overall-stat">
+                <span class="label">% de victorias</span>
+                <span class="value" id="overallWinRate">0.0%</span>
+                <span class="sub">Sobre partidas jugadas</span>
+            </div>
+            <div class="overall-stat">
+                <span class="label">Agentes completados</span>
+                <span class="value" id="overallCompleted">0 / 20</span>
+                <span class="sub">10/10 partidas</span>
+            </div>
+        </section>
+
+        <main class="rosters-grid">
+            <section class="faction-panel attackers" aria-labelledby="atk-heading">
+                <div class="faction-header">
+                    <div class="faction-title-row">
+                        <h2 class="faction-title" id="atk-heading">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                            </svg>
+                            Atacantes
+                        </h2>
+                        <span class="faction-badge">10 AGENTES</span>
+                    </div>
+                    <div class="faction-stats">
+                        <div class="f-stat">
+                            <span class="f-stat-label">Partidas</span>
+                            <span class="f-stat-val" id="atkGames">0 / 100</span>
+                        </div>
+                        <div class="f-stat">
+                            <span class="f-stat-label">Récord</span>
+                            <span class="f-stat-val"><span class="text-win" id="atkWins">0</span>G-<span class="text-loss" id="atkLosses">0</span>D</span>
+                        </div>
+                        <div class="f-stat">
+                            <span class="f-stat-label">% Victorias</span>
+                            <span class="f-stat-val" id="atkWinRate">0.0%</span>
+                        </div>
+                        <div class="f-stat">
+                            <span class="f-stat-label">Completos</span>
+                            <span class="f-stat-val" id="atkCompleted">0 / 10</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="operator-list" id="atk-list"></div>
+            </section>
+
+            <section class="faction-panel defenders" aria-labelledby="def-heading">
+                <div class="faction-header">
+                    <div class="faction-title-row">
+                        <h2 class="faction-title" id="def-heading">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                            </svg>
+                            Defensores
+                        </h2>
+                        <span class="faction-badge">10 AGENTES</span>
+                    </div>
+                    <div class="faction-stats">
+                        <div class="f-stat">
+                            <span class="f-stat-label">Partidas</span>
+                            <span class="f-stat-val" id="defGames">0 / 100</span>
+                        </div>
+                        <div class="f-stat">
+                            <span class="f-stat-label">Récord</span>
+                            <span class="f-stat-val"><span class="text-win" id="defWins">0</span>G-<span class="text-loss" id="defLosses">0</span>D</span>
+                        </div>
+                        <div class="f-stat">
+                            <span class="f-stat-label">% Victorias</span>
+                            <span class="f-stat-val" id="defWinRate">0.0%</span>
+                        </div>
+                        <div class="f-stat">
+                            <span class="f-stat-label">Completos</span>
+                            <span class="f-stat-val" id="defCompleted">0 / 10</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="operator-list" id="def-list"></div>
+            </section>
+        </main>
+
+        <footer>
+            <button type="button" id="reset-btn" class="reset-btn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 6h18"/>
+                    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+                    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                </svg>
+                <span id="resetBtnText">Reiniciar todo</span>
+            </button>
+            <p class="footer-hint">Clic en una casilla para alternar: Vacío &rarr; Ganada (verde) &rarr; Derrota (rojo). Clic derecho para vaciarla al instante.</p>
+        </footer>
+    </div>
+
+    <script>
+        const MAX_GAMES = 10;
+        const STATE_EMPTY = 0, STATE_WIN = 1, STATE_LOSS = 2;
+
+        const operators = {
+            atk: [
+                { name: "Sledge", unit: "SAS", cls: "ctu-sas" }, { name: "Thatcher", unit: "SAS", cls: "ctu-sas" },
+                { name: "Ash", unit: "FBI SWAT", cls: "ctu-fbi" }, { name: "Thermite", unit: "FBI SWAT", cls: "ctu-fbi" },
+                { name: "Twitch", unit: "GIGN", cls: "ctu-gign" }, { name: "Montagne", unit: "GIGN", cls: "ctu-gign" },
+                { name: "Glaz", unit: "Spetsnaz", cls: "ctu-spetsnaz" }, { name: "Fuze", unit: "Spetsnaz", cls: "ctu-spetsnaz" },
+                { name: "Blitz", unit: "GSG 9", cls: "ctu-gsg9" }, { name: "IQ", unit: "GSG 9", cls: "ctu-gsg9" }
+            ],
+            def: [
+                { name: "Smoke", unit: "SAS", cls: "ctu-sas" }, { name: "Mute", unit: "SAS", cls: "ctu-sas" },
+                { name: "Castle", unit: "FBI SWAT", cls: "ctu-fbi" }, { name: "Pulse", unit: "FBI SWAT", cls: "ctu-fbi" },
+                { name: "Doc", unit: "GIGN", cls: "ctu-gign" }, { name: "Rook", unit: "GIGN", cls: "ctu-gign" },
+                { name: "Kapkan", unit: "Spetsnaz", cls: "ctu-spetsnaz" }, { name: "Tachanka", unit: "Spetsnaz", cls: "ctu-spetsnaz" },
+                { name: "Jäger", unit: "GSG 9", cls: "ctu-gsg9" }, { name: "Bandit", unit: "GSG 9", cls: "ctu-gsg9" }
+            ]
+        };
+
+        const ICON_WIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+        const ICON_LOSS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+
+        // { "Sledge": [0, 0, ...], ... } (0 = vacío, 1 = ganada, 2 = derrota)
+        let progressData = {};
+        let pulseTimeout = null;
+        let resetTimeout = null;
+        let confirmingReset = false;
+
+        const indicatorEl = document.getElementById('saveStatus');
+        const statusEl = document.getElementById('saveText');
+
+        function setStatus(text, mode) {
+            statusEl.textContent = text;
+            indicatorEl.classList.remove('busy', 'error');
+            if (mode) indicatorEl.classList.add(mode);
+        }
+
+        function pulse() {
+            indicatorEl.classList.add('pulse');
+            clearTimeout(pulseTimeout);
+            pulseTimeout = setTimeout(() => indicatorEl.classList.remove('pulse'), 350);
+        }
+
+        const keyOf = op => op.key || op.name;
+
+        function normalizeData() {
+            [...operators.atk, ...operators.def].forEach(op => {
+                const k = keyOf(op);
+                const arr = Array.isArray(progressData[k]) ? progressData[k] : [];
+                const clean = [];
+                for (let i = 0; i < MAX_GAMES; i++) {
+                    const v = arr[i];
+                    clean.push(v === STATE_WIN || v === STATE_LOSS ? v : STATE_EMPTY);
+                }
+                progressData[k] = clean;
+            });
+        }
+
+        async function loadData() {
+            try {
+                const response = await fetch('/api/datos');
+                if (response.ok) {
+                    const json = await response.json();
+                    progressData = (json && typeof json === 'object') ? json : {};
+                    setStatus('Conectado a datos.txt');
+                } else {
+                    setStatus('Error leyendo datos', 'error');
+                }
+            } catch (err) {
+                setStatus('Error conectando con servidor Python', 'error');
+            }
+            normalizeData();
+            renderAll();
+        }
+
+        async function saveData() {
+            setStatus('Guardando...', 'busy');
+            try {
+                const res = await fetch('/api/datos', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(progressData)
+                });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                setStatus('Guardado en datos.txt ✓');
+                pulse();
+            } catch (err) {
+                setStatus('Error al guardar', 'error');
+            }
+        }
+
+        function applyBoxState(box, state, opName, index) {
+            box.dataset.state = String(state);
+            const n = index + 1;
+            if (state === STATE_WIN) {
+                box.innerHTML = ICON_WIN;
+                box.setAttribute('aria-label', `${opName} partida ${n}: Ganada`);
+            } else if (state === STATE_LOSS) {
+                box.innerHTML = ICON_LOSS;
+                box.setAttribute('aria-label', `${opName} partida ${n}: Derrota`);
+            } else {
+                box.innerHTML = '';
+                box.setAttribute('aria-label', `${opName} partida ${n}: Vacía`);
+            }
+        }
+
+        function renderTeam(teamKey, containerId) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+
+            operators[teamKey].forEach((op, opIdx) => {
+                const dataKey = keyOf(op);
+                const uid = `${teamKey}_${opIdx}`;
+                const games = progressData[dataKey];
+
+                const card = document.createElement('article');
+                card.className = 'op-card';
+                card.id = `card_${uid}`;
+
+                const top = document.createElement('div');
+                top.className = 'op-top';
+
+                const identity = document.createElement('div');
+                identity.className = 'op-identity';
+                identity.innerHTML = `
+                    <span class="ctu-tag ${op.cls}">${op.unit}</span>
+                    <span class="op-name">${op.name}</span>
+                `;
+
+                const metrics = document.createElement('div');
+                metrics.className = 'op-metrics';
+                metrics.innerHTML = `
+                    <span class="op-record" id="rec_${uid}">0G - 0D</span>
+                    <span class="op-winrate" id="wr_${uid}">--%</span>
+                `;
+
+                const clearBtn = document.createElement('button');
+                clearBtn.type = 'button';
+                clearBtn.className = 'op-clear-btn';
+                clearBtn.id = `clr_${uid}`;
+                clearBtn.title = `Vaciar partidas de ${op.name}`;
+                clearBtn.setAttribute('aria-label', `Vaciar partidas de ${op.name}`);
+                clearBtn.innerHTML = `
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>`;
+                clearBtn.addEventListener('click', () => {
+                    if (!progressData[dataKey].some(s => s !== STATE_EMPTY)) return;
+                    progressData[dataKey] = Array(MAX_GAMES).fill(STATE_EMPTY);
+                    card.querySelectorAll('.game-box').forEach((b, i) => applyBoxState(b, STATE_EMPTY, op.name, i));
+                    updateAllStats();
+                    saveData();
+                });
+
+                metrics.appendChild(clearBtn);
+                top.appendChild(identity);
+                top.appendChild(metrics);
+
+                const boxesRow = document.createElement('div');
+                boxesRow.className = 'boxes-row';
+                boxesRow.setAttribute('role', 'group');
+                boxesRow.setAttribute('aria-label', `${op.name}: 10 partidas`);
+
+                for (let i = 0; i < MAX_GAMES; i++) {
+                    const box = document.createElement('button');
+                    box.type = 'button';
+                    box.className = 'game-box';
+                    applyBoxState(box, games[i], op.name, i);
+
+                    box.addEventListener('click', () => {
+                        const next = (progressData[dataKey][i] + 1) % 3; // 0 -> 1 -> 2 -> 0
+                        progressData[dataKey][i] = next;
+                        applyBoxState(box, next, op.name, i);
+                        updateAllStats();
+                        saveData();
+                    });
+
+                    box.addEventListener('contextmenu', (e) => {
+                        e.preventDefault();
+                        if (progressData[dataKey][i] !== STATE_EMPTY) {
+                            progressData[dataKey][i] = STATE_EMPTY;
+                            applyBoxState(box, STATE_EMPTY, op.name, i);
+                            updateAllStats();
+                            saveData();
+                        }
+                    });
+
+                    boxesRow.appendChild(box);
+                }
+
+                card.appendChild(top);
+                card.appendChild(boxesRow);
+                container.appendChild(card);
+            });
+        }
+
+        function computeSide(teamKey) {
+            let played = 0, wins = 0, losses = 0, completed = 0;
+
+            operators[teamKey].forEach((op, opIdx) => {
+                const uid = `${teamKey}_${opIdx}`;
+                const games = progressData[keyOf(op)];
+                let w = 0, l = 0;
+                for (let i = 0; i < MAX_GAMES; i++) {
+                    if (games[i] === STATE_WIN) w++;
+                    else if (games[i] === STATE_LOSS) l++;
+                }
+                const p = w + l;
+                played += p; wins += w; losses += l;
+                if (p === MAX_GAMES) completed++;
+
+                const rec = document.getElementById(`rec_${uid}`);
+                const wr = document.getElementById(`wr_${uid}`);
+                const clr = document.getElementById(`clr_${uid}`);
+                const card = document.getElementById(`card_${uid}`);
+
+                if (rec) rec.innerHTML = `<span class="text-win">${w}G</span> - <span class="text-loss">${l}D</span>`;
+                if (wr) {
+                    if (p > 0) {
+                        wr.textContent = `${Math.round((w / p) * 100)}%`;
+                        wr.classList.add('has-games');
+                    } else {
+                        wr.textContent = '--%';
+                        wr.classList.remove('has-games');
+                    }
+                }
+                if (clr) clr.disabled = p === 0;
+                if (card) card.classList.toggle('completed', p === MAX_GAMES);
+            });
+
+            return { played, wins, losses, completed };
+        }
+
+        const pct = (w, p) => p > 0 ? `${((w / p) * 100).toFixed(1)}%` : '0.0%';
+
+        function updateAllStats() {
+            const atk = computeSide('atk');
+            const def = computeSide('def');
+
+            document.getElementById('atkGames').textContent = `${atk.played} / 100`;
+            document.getElementById('atkWins').textContent = atk.wins;
+            document.getElementById('atkLosses').textContent = atk.losses;
+            document.getElementById('atkWinRate').textContent = pct(atk.wins, atk.played);
+            document.getElementById('atkCompleted').textContent = `${atk.completed} / 10`;
+
+            document.getElementById('defGames').textContent = `${def.played} / 100`;
+            document.getElementById('defWins').textContent = def.wins;
+            document.getElementById('defLosses').textContent = def.losses;
+            document.getElementById('defWinRate').textContent = pct(def.wins, def.played);
+            document.getElementById('defCompleted').textContent = `${def.completed} / 10`;
+
+            const played = atk.played + def.played;
+            const wins = atk.wins + def.wins;
+            document.getElementById('overallGames').textContent = `${played} / 200`;
+            document.getElementById('overallPctComplete').textContent = `${Math.round((played / 200) * 100)}% del reto`;
+            document.getElementById('overallWins').textContent = wins;
+            document.getElementById('overallLosses').textContent = atk.losses + def.losses;
+            document.getElementById('overallWinRate').textContent = pct(wins, played);
+            document.getElementById('overallCompleted').textContent = `${atk.completed + def.completed} / 20`;
+        }
+
+        function renderAll() {
+            renderTeam('atk', 'atk-list');
+            renderTeam('def', 'def-list');
+            updateAllStats();
+        }
+
+        function setupReset() {
+            const btn = document.getElementById('reset-btn');
+            const text = document.getElementById('resetBtnText');
+
+            function exitConfirm() {
+                confirmingReset = false;
+                btn.classList.remove('confirm-mode');
+                text.textContent = 'Reiniciar todo';
+                clearTimeout(resetTimeout);
+            }
+
+            btn.addEventListener('click', async () => {
+                if (!confirmingReset) {
+                    confirmingReset = true;
+                    btn.classList.add('confirm-mode');
+                    text.textContent = '¿Seguro? (Clic de nuevo)';
+                    clearTimeout(resetTimeout);
+                    resetTimeout = setTimeout(exitConfirm, 3500);
+                } else {
+                    Object.keys(progressData).forEach(k => { progressData[k] = Array(MAX_GAMES).fill(STATE_EMPTY); });
+                    normalizeData();
+                    renderAll();
+                    exitConfirm();
+                    await saveData();
+                    if (!indicatorEl.classList.contains('error')) setStatus('Estadísticas reiniciadas ✓');
+                }
+            });
+        }
+
+        setupReset();
+        loadData();
+    </script>
+</body>
+</html>
