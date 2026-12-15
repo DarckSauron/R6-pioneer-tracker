@@ -48,10 +48,10 @@ You can run the tracker either via the standalone executable (easiest) or direct
 ## 🛡️ Operators Included
 
 ### ⚔️ Attackers
-* Sledge, Thatcher, Ash, Thermite, Twitch, Montagne, Glaz, Fuze, Blitz, IQ, and Recruit.
+* Sledge, Thatcher, Ash, Thermite, Twitch, Montagne, Glaz, Fuze, Blitz and IQ.
 
 ### 🛡️ Defenders
-* Smoke, Mute, Castle, Pulse, Doc, Rook, Kapkan, Tachanka, Jäger, Bandit, and Recruit.
+* Smoke, Mute, Castle, Pulse, Doc, Rook, Kapkan, Tachanka, Jäger and Bandit.
 
 ---
 
