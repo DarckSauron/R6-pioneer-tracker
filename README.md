@@ -73,12 +73,13 @@ R6-pioneer-tracker/
 
 * **Play Quick Match (Avoid Ranked):** Ranked is currently bugged for this achievement because the queue is split into two modes (**Ranked Solo/Duo** and **Ranked Flex**), which prevents matches/rounds from tracking properly. Make sure to play **Quick Match** so your progress counts reliably.
 * **Dying in a winning round still counts:** You **do not** need to survive until the end of a winning round for it to register—as long as your team wins the round with that operator, it counts toward the achievement.
+* **Progress isn't immediate:** Ubisoft servers can delay registering your rounds, so it may take a few minutes before the achievement unlocks or your played/won rounds update on R6 Tracker.
 
 ---
 
 ## 📊 Recommended Companion Tool
 
-To check your historical operator stats and see how many rounds or wins you already had before starting this tracker, it is highly recommended to use **[R6 Tracker](https://tracker.network)** alongside this app.
+To check your historical operator stats and see how many rounds or wins you already had before starting this tracker, it is highly recommended to use **[R6 Tracker](https://r6.tracker.network/)** alongside this app.
 
 ---
 
