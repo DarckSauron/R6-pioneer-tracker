@@ -84,4 +84,5 @@ To check your historical operator stats and see how many rounds or wins you alre
 ---
 
 ## 📄 License
-Feel free to use, modify, and share this project!
+
+This project is licensed under the [MIT License](LICENSE) — feel free to use, modify, and share it!
