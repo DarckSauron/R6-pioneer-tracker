@@ -69,10 +69,16 @@ R6-pioneer-tracker/
 
 ---
 
-## 💡 Achievement Tip (Quick Match)
-If you are hunting the achievement for playing/winning with the original operators:
-* You **do not** need to play Ranked (which can sometimes fail to track properly). **Quick Match** counts toward progress.
-* You **do not** need to survive until the end of a winning round for it to count—as long as your team wins the round with that operator, it registers.
+## 💡 Achievement Tips (Important!)
+
+* **Play Quick Match (Avoid Ranked):** Ranked is currently bugged for this achievement because the queue is split into two modes (**Ranked Solo/Duo** and **Ranked Flex**), which prevents matches/rounds from tracking properly. Make sure to play **Quick Match** so your progress counts reliably.
+* **Dying in a winning round still counts:** You **do not** need to survive until the end of a winning round for it to register—as long as your team wins the round with that operator, it counts toward the achievement.
+
+---
+
+## 📊 Recommended Companion Tool
+
+To check your historical operator stats and see how many rounds or wins you already had before starting this tracker, it is highly recommended to use **[R6 Tracker](https://tracker.network)** alongside this app.
 
 ---
 
