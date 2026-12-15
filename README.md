@@ -1,65 +1,80 @@
-# R6 Pioneers Tracker
+# 🎯 R6 Pioneers Tracker
 
-A simple local tracker for the **original Rainbow Six Siege launch operators (Pioneers)**.
+A lightweight, local progress tracker designed to help you unlock the **"Full Roster" / Pioneer Operators** achievement in **Rainbow Six Siege**.
 
-Track wins and games played for each operator through a clean and intuitive interface. All progress is automatically saved locally in the `datos.txt` file.
+Track your wins and matches/rounds played with the **original launch operators (Pathfinders / Pioneers)** through a clean, offline web interface. All progress is automatically saved locally on your PC.
 
-## Features
+---
 
-- Track up to **10 games per operator**.
-- 🟩 **Green:** Win.
-- 🟥 **Red:** Played (Loss).
-- ⬜ **Empty:** Not played.
-- Automatic progress saving.
-- Reset all statistics with a single click.
-- Fully offline functionality using a local Python server.
+## ✨ Features
 
-## Operators Included
+* **Track up to 10 games/rounds per operator** with a simple click-to-toggle system:
+  * 🟩 **Green:** Win
+  * 🟥 **Red:** Played / Loss
+  * ⬜ **Empty:** Not played
+* **Automatic Local Saving:** Your progress is instantly stored in `datos.txt`, so you never lose your count.
+* **One-Click Reset:** Easily clear all statistics with the **↺** button at the bottom of the page.
+* **100% Offline & Safe:** Runs locally on your machine—no game memory reading, no overlays, and zero risk of bans.
 
-### Attackers
+---
 
-Sledge, Thatcher, Ash, Thermite, Twitch, Montagne, Glaz, Fuze, Blitz, IQ and Recruit.
+## 🚀 How to Use
 
-### Defenders
+You can run the tracker either via the standalone executable (easiest) or directly from the Python source code.
 
-Smoke, Mute, Castle, Pulse, Doc, Rook, Kapkan, Tachanka, Jäger, Bandit and Recruit.
+### Option 1: Quick Start (Windows `.exe`)
+*No Python installation required.*
 
-## How to Use
+1. Download **`R6 pioneer tracker.exe`** from the repository.
+2. Place it in a dedicated folder (it will generate `datos.txt` in the same directory to save your progress).
+3. Double-click **`R6 pioneer tracker.exe`** to launch it.
+4. Your default browser will automatically open at `http://localhost:8000`.
+5. To close the app, simply close the terminal/console window that opened with the executable.
 
-1. Make sure you have **Python** installed.
+### Option 2: Run from Source Code (Python)
+*Recommended if you want to inspect or modify the code.*
 
-2. Open a terminal in the project folder (You can use Visual Studio Code).
-
-3. Start the local server by running:
-
+1. Make sure you have **Python 3** installed.
+2. Download or clone this repository and open the `R6 pioneers tracker codes` folder.
+3. Open a terminal in that folder and run:
    ```bash
    python pioneros.py
    ```
+4. The tracker will open automatically at **`http://localhost:8000`**.
+5. To stop the local server, return to the terminal and press **`Ctrl + C`**.
 
-4. The page will automatically open in your browser at:
+---
 
-   [**http://localhost:8000**](http://localhost:8000)
+## 🛡️ Operators Included
 
-5. Click the boxes to mark wins and losses.
+### ⚔️ Attackers
+* Sledge, Thatcher, Ash, Thermite, Twitch, Montagne, Glaz, Fuze, Blitz, IQ, and Recruit.
 
-6. Use the **↺ button** at the bottom of the page to reset all statistics.
+### 🛡️ Defenders
+* Smoke, Mute, Castle, Pulse, Doc, Rook, Kapkan, Tachanka, Jäger, Bandit, and Recruit.
 
-## How to Stop the Server
+---
 
-1. Go back to the terminal where the Python server is running.
-2. Press **`Ctrl + C`**.
-3. The server will stop, and you can safely close the terminal.
+## 📁 Project Structure
 
-**Note:** Your progress is automatically saved in `datos.txt`, so stopping the server won't delete your statistics.
+```text
+R6-pioneer-tracker/
+├── R6 pioneer tracker.exe         # Standalone Windows executable
+├── R6 pioneers tracker codes/     # Source code folder
+│   ├── pioneros.html              # Frontend user interface
+│   ├── pioneros.py                # Local Python HTTP server & file handler
+│   └── datos.txt                  # Auto-generated file storing your saved progress
+└── README.md                      # Documentation
+```
 
-## Project Structure
+---
 
-| File            | Description                  |
-| --------------- | ---------------------------- |
-| `pioneros.html` | Frontend and user interface. |
-| `pioneros.py`   | Local Python server.         |
-| `datos.txt`     | Stores your saved progress.  |
+## 💡 Achievement Tip (Quick Match)
+If you are hunting the achievement for playing/winning with the original operators:
+* You **do not** need to play Ranked (which can sometimes fail to track properly). **Quick Match** counts toward progress.
+* You **do not** need to survive until the end of a winning round for it to count—as long as your team wins the round with that operator, it registers.
 
-## License
+---
 
-Feel free to use, modify and share this project!
+## 📄 License
+Feel free to use, modify, and share this project!
