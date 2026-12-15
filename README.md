@@ -1,6 +1,6 @@
 # 🎯 R6 Pioneers Tracker
 
-A lightweight, local progress tracker designed to help you unlock the **"Full Roster" and "Jack of All Trades"** achievement in **Rainbow Six Siege**.
+A lightweight, local progress tracker designed to help you unlock the **"Full Roster"** and **"Jack of All Trades"** achievement in **Rainbow Six Siege**.
 
 Track your wins and matches/rounds played with the **original launch operators (Pathfinders / Pioneers)** through a clean, offline web interface. All progress is automatically saved locally on your PC.
 
